@@ -4,6 +4,7 @@ import { auth, devLogin, devPassword, signIn } from "@/auth";
 import { Logo } from "@/components/Logo";
 import { store } from "@/lib/store";
 import { ROL_LABEL } from "@/lib/types";
+import { usaExcel, valorDataSource } from "@/lib/store/source";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const error = !!(await searchParams).error;
@@ -48,6 +49,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <p className="text-xs text-slate-600">En Vercel, tras añadir o cambiar variables hay que volver a desplegar (Deployments → ⋯ → Redeploy), y la variable debe estar marcada para el entorno del despliegue (Production o Preview).</p>
           </div>
         )}
+        <p className="mt-6 text-center text-[11px] text-ink-3">
+          {usaExcel() ? "Datos: Excel" : `Datos de demostración (DATA_SOURCE: ${valorDataSource()})`}
+        </p>
       </div>
     </main>
   );
