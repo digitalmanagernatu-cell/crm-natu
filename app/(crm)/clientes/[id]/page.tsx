@@ -62,6 +62,8 @@ export default async function Ficha({ params }: { params: Promise<{ id: string }
               {dato("Zona / País", c.zona)}
               {dato("Agente inicial", c.agenteInicial)}
               {dato("Origen", c.origen)}
+              {dato("Importe previsto", c.importePrevisto != null && eur(c.importePrevisto))}
+              {dato("Interesado en", c.interes)}
               {dato("Alta", fecha(c.fechaAlta))}
               {dato("Ganado", c.fechaGanado && fecha(c.fechaGanado))}
             </dl>

@@ -55,6 +55,10 @@ export interface Cliente {
   prioridad: Prioridad | "";
   /** Etiquetas libres separadas por comas («FG», «Información enviada»…). */
   etiquetas: string;
+  /** Productos o líneas que le interesan («Betres On perfumes, ambientación…»). */
+  interes: string;
+  /** Importe estimado de la oportunidad mientras está abierta (€). */
+  importePrevisto: number | null;
   estado: Estado;
   fechaAlta: string; // ISO (fecha y hora de creación; los migrados solo fecha)
   fechaGanado: string;

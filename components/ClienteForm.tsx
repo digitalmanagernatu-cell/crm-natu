@@ -37,6 +37,8 @@ export function ClienteForm({ action, cliente = vacio, usuario, asignables, pued
         {t("cargo", "Cargo")}
         {t("email", "Email", { type: "email" })}
         {t("telefono", "Teléfono")}
+        {t("interes", "Interesado en", { placeholder: "Ej.: Betres On perfumes, ambientación, SevenKids…" })}
+        {t("importePrevisto", "Importe previsto (€)", { inputMode: "decimal", placeholder: "Estimación de la oportunidad" })}
       </section>
       <section className="grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
         {s("canal", "Canal de procedencia", CANALES, "Sin definir")}

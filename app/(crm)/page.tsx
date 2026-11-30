@@ -37,7 +37,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Prospectos abiertos" value={s.kpi.abiertos} hint={`${s.kpi.acciones30} acciones en 30 días`} />
+        <Stat label="Prospectos abiertos" value={s.kpi.abiertos} hint={s.kpi.previsto ? `${eur(s.kpi.previsto)} previstos · ${s.kpi.acciones30} acciones en 30 días` : `${s.kpi.acciones30} acciones en 30 días`} />
         <Stat label="Clientes ganados" value={s.kpi.ganados} />
         <Stat label="Tasa de conversión" value={s.kpi.conversion === null ? "—" : `${s.kpi.conversion}%`} hint="ganados / (ganados + perdidos)" />
         <Stat label="Importe en proyectos" value={eur(s.kpi.importe)} hint="sin cancelados" />

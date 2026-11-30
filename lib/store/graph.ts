@@ -14,7 +14,7 @@ const GRAPH = "https://graph.microsoft.com/v1.0";
 const CACHE_MS = Number(process.env.EXCEL_CACHE_SECONDS ?? 20) * 1000;
 
 let token: { value: string; exp: number } | null = null;
-async function getToken(): Promise<string> {
+export async function getToken(): Promise<string> {
   if (token && token.exp > Date.now() + 60_000) return token.value;
   const tenant = envLimpio(process.env.AUTH_MICROSOFT_ENTRA_ID_TENANT_ID);
   const clientId = envLimpio(process.env.AUTH_MICROSOFT_ENTRA_ID_ID);

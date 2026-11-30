@@ -3,7 +3,7 @@ import type { Cliente, CrmData, Tarea, Usuario } from "./types";
 /** ¿Puede este usuario ver (y por tanto añadir acciones a) este cliente? */
 export function puedeVer(u: Usuario, c: Cliente): boolean {
   if (u.rol === "admin") return true;
-  if (u.rol === "responsable") return u.grupo === "Todos" || c.grupo === u.grupo;
+  if (u.rol === "responsable") return u.grupo === "Todos" || c.grupo === u.grupo || c.responsable === u.email;
   return c.responsable === u.email;
 }
 

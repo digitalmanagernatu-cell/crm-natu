@@ -4,7 +4,7 @@ import { Archive, ArrowDown, ArrowUp, Check, ChevronDown, Filter, Inbox, MoreHor
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { accionMasiva } from "@/lib/actions";
-import { fecha } from "@/lib/format";
+import { eur, fecha } from "@/lib/format";
 import { parseTags, tagClass } from "@/lib/tags";
 import { CALIDADES, CANALES, ESTADOS, GRUPOS, PRIORIDADES, type Cliente } from "@/lib/types";
 import { EstadoBadge } from "./ui";
@@ -19,7 +19,7 @@ const fechaHoraCorta = (iso: string) => {
   return isNaN(+d) ? iso : `${d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}, ${d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
 };
 
-type ColKey = "creado" | "titulo" | "etiquetas" | "calidad" | "prioridad" | "estado" | "origen" | "propietario" | "canal" | "zona" | "grupo" | "ultima" | "proxima";
+type ColKey = "creado" | "titulo" | "etiquetas" | "calidad" | "prioridad" | "estado" | "origen" | "propietario" | "canal" | "zona" | "grupo" | "ultima" | "proxima" | "importe" | "interes";
 const COLS: { key: ColKey; label: string; sort?: (c: FilaProspecto) => string; fija?: boolean; w?: string }[] = [
   { key: "creado", label: "Prospecto creado", sort: (c) => c.fechaAlta, w: "min-w-36" },
   { key: "titulo", label: "Título", sort: (c) => norm(c.nombre), fija: true, w: "min-w-48" },
@@ -30,12 +30,14 @@ const COLS: { key: ColKey; label: string; sort?: (c: FilaProspecto) => string; f
   { key: "origen", label: "Origen", sort: (c) => norm(c.origen) || "~", w: "min-w-32" },
   { key: "propietario", label: "Propietario", sort: (c) => norm(c.responsableNombre), w: "min-w-32" },
   { key: "canal", label: "Canal", sort: (c) => c.canal || "~", w: "min-w-28" },
+  { key: "importe", label: "Importe previsto", sort: (c) => c.importePrevisto == null ? "~" : String(1e12 - c.importePrevisto).padStart(14, "0"), w: "min-w-32" },
+  { key: "interes", label: "Interesado en", sort: (c) => norm(c.interes ?? "") || "~", w: "min-w-48" },
   { key: "zona", label: "Zona / País", sort: (c) => norm(c.zona) || "~", w: "min-w-28" },
   { key: "grupo", label: "Grupo", sort: (c) => c.grupo, w: "min-w-28" },
   { key: "ultima", label: "Última actividad", sort: (c) => c.ultima, w: "min-w-32" },
   { key: "proxima", label: "Próxima acción", sort: (c) => c.fechaProximaAccion || "9999", w: "min-w-40" },
 ];
-const VISIBLES_DEF: ColKey[] = ["creado", "titulo", "etiquetas", "calidad", "prioridad", "estado", "origen", "propietario", "canal"];
+const VISIBLES_DEF: ColKey[] = ["creado", "titulo", "etiquetas", "calidad", "prioridad", "estado", "origen", "propietario", "canal", "zona", "importe"];
 const LS_COLS = "crm-prospectos-cols";
 const PAGINA = 100;
 
@@ -102,7 +104,7 @@ export function ProspectosTable({ filas, responsables, asignables, mostrarGrupo 
     const col = COLS.find((c) => c.key === sort.key)!;
     return base
       .filter((c) =>
-        (!nq || nq.split(/\s+/).every((w) => norm([c.nombre, c.zona, c.contacto, c.email, c.origen, c.etiquetas, c.responsableNombre].join(" ")).includes(w))) &&
+        (!nq || nq.split(/\s+/).every((w) => norm([c.nombre, c.zona, c.contacto, c.email, c.origen, c.etiquetas, c.interes, c.responsableNombre].join(" ")).includes(w))) &&
         (!tag || parseTags(c.etiquetas).some((t) => t.toLowerCase() === tag.toLowerCase())) &&
         (!f.estado || c.estado === f.estado) && (!f.calidad || (f.calidad === "-" ? !c.calidad : c.calidad === f.calidad)) &&
         (!f.prioridad || (f.prioridad === "-" ? !c.prioridad : c.prioridad === f.prioridad)) &&
@@ -139,6 +141,8 @@ export function ProspectosTable({ filas, responsables, asignables, mostrarGrupo 
       case "origen": return c.origen ? <span className="inline-block max-w-48 truncate rounded border border-slate-200 px-2 py-0.5 text-xs text-slate-700" title={c.origen}>{c.origen}</span> : <span className="text-slate-400">—</span>;
       case "propietario": return c.responsable ? c.responsableNombre : <span className="text-slate-400">Sin asignar</span>;
       case "canal": return c.canal || <span className="text-slate-400">—</span>;
+      case "importe": return c.importePrevisto != null ? eur(c.importePrevisto) : <span className="text-slate-400">—</span>;
+      case "interes": return c.interes ? <span className="block max-w-64 truncate" title={c.interes}>{c.interes}</span> : <span className="text-slate-400">—</span>;
       case "zona": return c.zona || <span className="text-slate-400">—</span>;
       case "grupo": return c.grupo;
       case "ultima": return fecha(c.ultima);

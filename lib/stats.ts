@@ -76,6 +76,7 @@ export function calcularStats(d: CrmData) {
       ganados: ganados.length,
       conversion: cerrados ? Math.round((ganados.length / cerrados) * 100) : null,
       importe,
+      previsto: abiertos.reduce((s, c) => s + (c.importePrevisto ?? 0), 0),
       acciones30,
       total: d.clientes.length,
     },

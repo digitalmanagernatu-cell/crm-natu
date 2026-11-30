@@ -23,6 +23,8 @@ export const CLIENTES_COLS: Col<Cliente>[] = [
   { key: "calidad", header: "Calidad" },
   { key: "prioridad", header: "Prioridad" },
   { key: "etiquetas", header: "Etiquetas" },
+  { key: "interes", header: "Interesado en" },
+  { key: "importePrevisto", header: "Importe previsto (€)", kind: "number" },
   { key: "estado", header: "Estado" },
   { key: "fechaAlta", header: "Fecha alta" },
   { key: "fechaGanado", header: "Fecha ganado" },

@@ -43,6 +43,7 @@ export type DatosProspecto = Partial<{
   nombre: string; grupo: Grupo; zona: string; contacto: string; cargo: string; email: string; telefono: string;
   canal: Canal | ""; origen: string; calidad: Calidad | ""; prioridad: Prioridad | ""; estado: Estado;
   proximaAccion: string; fechaProximaAccion: string; notas: string; agenteInicial: string;
+  interes: string; importePrevisto: number | null;
 }>;
 
 export async function crearProspecto(u: Usuario, datos: DatosProspecto & { nombre: string; etiquetas?: string[]; responsable?: string }) {
@@ -55,7 +56,7 @@ export async function crearProspecto(u: Usuario, datos: DatosProspecto & { nombr
     id: nid("C"), nombre: datos.nombre.trim(), grupo, responsable, agenteInicial: datos.agenteInicial ?? "",
     zona: datos.zona ?? "", contacto: datos.contacto ?? "", cargo: datos.cargo ?? "", email: datos.email ?? "", telefono: datos.telefono ?? "",
     canal: datos.canal ?? "", origen: datos.origen ?? "", calidad: datos.calidad ?? "", prioridad: datos.prioridad ?? "",
-    etiquetas: joinTags(datos.etiquetas ?? []), estado, fechaAlta: ahora(), fechaGanado: "",
+    etiquetas: joinTags(datos.etiquetas ?? []), interes: datos.interes ?? "", importePrevisto: datos.importePrevisto ?? null, estado, fechaAlta: ahora(), fechaGanado: "",
     proximaAccion: datos.proximaAccion ?? "", fechaProximaAccion: datos.fechaProximaAccion ?? "", notas: datos.notas ?? "", actualizado: ahora(),
   };
   await store.insert("clientes", c);

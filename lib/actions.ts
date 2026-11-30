@@ -40,11 +40,14 @@ const ClienteForm = z.object({
   canal: opt(CANALES), calidad: opt(CALIDADES), estado: z.enum(ESTADOS),
   origen: z.string(), prioridad: opt(PRIORIDADES), etiquetas: z.string(),
   proximaAccion: z.string(), fechaProximaAccion: z.string(), notas: z.string(),
+  interes: z.string(), importePrevisto: z.string(),
 });
 
 function leerForm(f: FormData) {
   const v = ClienteForm.parse(Object.fromEntries(Object.keys(ClienteForm.shape).map((k) => [k, str(f, k)])));
-  return { ...v, etiquetas: joinTags(parseTags(v.etiquetas)) };
+  const n = Number(v.importePrevisto.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+  const importePrevisto = v.importePrevisto.trim() && Number.isFinite(n) ? n : null;
+  return { ...v, importePrevisto, etiquetas: joinTags(parseTags(v.etiquetas)) };
 }
 
 /** Aplica las reglas de rol sobre grupo y responsable. */

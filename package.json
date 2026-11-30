@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "seed": "tsx scripts/import-csv.ts",
+    "seed": "tsx scripts/import-xlsx.ts",
     "workbook": "tsx scripts/build-workbook.ts",
     "check:excel": "tsx --env-file-if-exists=.env.local scripts/check-excel.ts"
   },

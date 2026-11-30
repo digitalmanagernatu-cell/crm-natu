@@ -30,6 +30,7 @@ async function load(): Promise<CrmData> {
     cache = JSON.parse(await fs.readFile(REAL, "utf8").catch(() => fs.readFile(SEED, "utf8")));
   }
   cache.agenda ??= []; // libros anteriores a la Agenda
+  for (const c of cache.clientes) { c.interes ??= ""; c.importePrevisto ??= null; }
   g.__crmLocal!.data = cache;
   return cache;
 }
