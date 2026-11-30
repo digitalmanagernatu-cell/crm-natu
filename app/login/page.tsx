@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { store } from "@/lib/store";
 import { ROL_LABEL } from "@/lib/types";
 import { usaExcel, valorDataSource } from "@/lib/store/source";
+import { diagnosticoExcel } from "@/lib/store/graph";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const error = !!(await searchParams).error;
@@ -50,7 +51,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </div>
         )}
         <p className="mt-6 text-center text-[11px] text-ink-3">
-          {usaExcel() ? "Datos: Excel" : `Datos de demostración (DATA_SOURCE: ${valorDataSource()})`}
+          {usaExcel() ? `Datos: Excel ${await diagnosticoExcel()}` : `Datos de demostración (DATA_SOURCE: ${valorDataSource()})`}
         </p>
       </div>
     </main>

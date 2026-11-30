@@ -180,3 +180,15 @@ export const graphStore: Store = {
     });
   },
 };
+
+/** Para el diagnóstico de la página de entrada: nombre del archivo y filas de cada tabla (o el error). */
+export async function diagnosticoExcel(): Promise<string> {
+  try {
+    const base = await workbookBase();
+    const m = await gfetch(`${base.replace(/\/workbook$/, "")}?$select=name`);
+    const d = await graphStore.readAll();
+    return `«${m.name}» · ${d.usuarios.length} usuarios · ${d.clientes.length} clientes`;
+  } catch (e) {
+    return `error al leerlo (${String(e).replace(/Bearer [^ ]+/g, "").slice(0, 120)})`;
+  }
+}
