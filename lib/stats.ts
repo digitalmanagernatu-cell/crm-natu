@@ -1,9 +1,10 @@
 import { diasDesde, nombreDe } from "./format";
 import { CALIDADES, CANALES, ESTADOS, ESTADOS_ABIERTOS, type CrmData } from "./types";
 
+/** Última actividad comercial de cada cliente (sin contar cambios automáticos «Sistema»). */
 export function ultimaAccion(d: CrmData) {
   const m = new Map<string, string>();
-  for (const a of d.acciones) if (!m.has(a.clienteId) || a.fecha > m.get(a.clienteId)!) m.set(a.clienteId, a.fecha);
+  for (const a of d.acciones) if (a.tipo !== "Sistema" && (!m.has(a.clienteId) || a.fecha > m.get(a.clienteId)!)) m.set(a.clienteId, a.fecha);
   return m;
 }
 
