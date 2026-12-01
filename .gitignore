@@ -9,3 +9,4 @@ data/seed.real.json
 next-env.d.ts
 *.tsbuildinfo
 data/import-overrides.json
+*.mp3
