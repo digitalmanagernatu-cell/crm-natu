@@ -1,0 +1,89 @@
+From 5706e77ade259fdebf5eac4201d2f340ac118f36 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 08:43:33 +0000
+Subject: [PATCH] Voz de Alexia con ElevenLabs (opcional), igual que en el CRM
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Si están ELEVENLABS_API_KEY y ELEVENLABS_VOICE_ID, Alexia habla con ElevenLabs;
+si falla o no están, sigue con la voz de OpenAI.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RkVZnaK74sDcF7rpBJV87Z
+---
+ .env.example            |  5 +++++
+ src/lib/server/voice.ts | 44 ++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 42 insertions(+), 7 deletions(-)
+
+diff --git a/.env.example b/.env.example
+index ab34c4a..66edd6b 100644
+--- a/.env.example
++++ b/.env.example
+@@ -76,3 +76,8 @@ TEAMS_TENANT_ID=                  # ID del tenant (si se omite, usa AUTH_MICROSO
+ # OPENAI_TRANSCRIBE_MODEL=gpt-4o-mini-transcribe
+ # OPENAI_TTS_MODEL=gpt-4o-mini-tts
+ # OPENAI_TTS_VOICE=coral
++
++# Voz de Alexia con ElevenLabs (opcional; si no, voz de OpenAI)
++ELEVENLABS_API_KEY=
++ELEVENLABS_VOICE_ID=
++# ELEVENLABS_MODEL=eleven_multilingual_v2
+diff --git a/src/lib/server/voice.ts b/src/lib/server/voice.ts
+index df544df..8085cd8 100644
+--- a/src/lib/server/voice.ts
++++ b/src/lib/server/voice.ts
+@@ -38,13 +38,43 @@ export function speakable(text: string) {
+     .slice(0, 4000);
+ }
+ 
+-export async function speak(text: string) {
+-  const res = await getClient().audio.speech.create({
+-    model: TTS_MODEL,
+-    voice: TTS_VOICE,
+-    input: speakable(text),
+-    instructions: "Habla en español de España, con tono cercano, natural y algo de chispa, como una compañera de trabajo resolutiva. Ritmo ágil.",
+-    response_format: "mp3",
++const OPENAI_INSTRUCTIONS = "Habla en español de España, con tono cercano, natural y algo de chispa, como una compañera de trabajo resolutiva. Ritmo ágil.";
++
++async function speakOpenAI(input: string) {
++  const res = await getClient().audio.speech.create({ model: TTS_MODEL, voice: TTS_VOICE, input, instructions: OPENAI_INSTRUCTIONS, response_format: "mp3" });
++  return res.arrayBuffer();
++}
++
++/**
++ * ElevenLabs (voz más natural, la misma que en el CRM). Se activa con ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID.
++ * Modelo: ELEVENLABS_MODEL (por defecto eleven_multilingual_v2; eleven_flash_v2_5 = más rápido, eleven_v3 = más expresivo).
++ */
++async function speakElevenLabs(input: string) {
++  const voice = process.env.ELEVENLABS_VOICE_ID!.trim();
++  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
++    method: "POST",
++    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!.trim(), "Content-Type": "application/json", Accept: "audio/mpeg" },
++    body: JSON.stringify({
++      text: input,
++      model_id: process.env.ELEVENLABS_MODEL?.trim() || "eleven_multilingual_v2",
++      language_code: "es",
++      voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
++    }),
+   });
++  if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 200)}`);
+   return res.arrayBuffer();
+ }
++
++export const elevenLabsEnabled = () => !!(process.env.ELEVENLABS_API_KEY?.trim() && process.env.ELEVENLABS_VOICE_ID?.trim());
++
++export async function speak(text: string) {
++  const input = speakable(text);
++  if (elevenLabsEnabled()) {
++    try {
++      return await speakElevenLabs(input);
++    } catch (e) {
++      console.error("[voz] ElevenLabs falló; uso la voz de OpenAI.", e);
++    }
++  }
++  return speakOpenAI(input);
++}
+-- 
+2.43.0
+
